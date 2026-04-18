@@ -1,0 +1,23 @@
+{
+  "name": "projectfinal",
+  "version": "1.0.0",
+  "main": "main.go",
+  "scripts": {
+    "start": "go run main.go",
+    "dev": "browser-sync start --proxy \"localhost:8080\" --files \"web/**/*.*\" --no-notify",
+    "test-api": "node scripts/api-tester.js",
+    "format": "npx prettier --write web/*.js web/*.css",
+    "mail-test": "node scripts/mailer.js test@example.com 123456"
+  },
+  "devDependencies": {
+    "browser-sync": "^2.29.3",
+    "prettier": "^3.0.0"
+  },
+  "keywords": [],
+  "author": "Sultantore, Arlan, Nurbolat",
+  "description": "",
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "nodemailer": "^8.0.1"
+  }
+}

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>EPL Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css?v=2.0" />
+</head>
+
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>EPL Hub</h1>
+      <nav class="nav">
+        <button data-view="standings" class="nav-btn active" data-i18n="nav_standings">Таблица АПЛ</button>
+        <button data-view="teams" class="nav-btn" data-i18n="nav_teams">Команды</button>
+        <button data-view="players" class="nav-btn" data-i18n="nav_players">Игроки</button>
+        <button data-view="news" class="nav-btn" data-i18n="nav_news">Новости</button>
+        <button data-view="live" class="nav-btn" data-i18n="nav_live">Лайв-матч</button>
+        <button id="nav-admin" data-view="admin" class="nav-btn hidden" data-i18n="nav_admin">Админ-панель</button>
+      </nav>
+      <div class="auth-panel">
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="ru">RU</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="kz">KZ</button>
+        </div>
+        <div id="auth-user-info" class="auth-user-info hidden"></div>
+        <button id="auth-login-toggle" class="secondary" data-i18n="auth_login_toggle">Вход / Регистрация</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ===== STANDINGS ===== -->
+      <section id="view-standings" class="view active">
+        <h2 data-i18n="standings_title">Таблица АПЛ</h2>
+        <div id="standings-table" class="card"></div>
+
+        <!-- Comparison Panel -->
+        <div class="compare-panel card" style="margin-top: 24px;">
+          <h3 data-i18n="compare_title">Сравнение команд</h3>
+          <div class="compare-selectors">
+            <div class="compare-search-wrap">
+              <input type="text" id="compare-search-1" class="compare-search-input" data-i18n="compare_search1"
+                placeholder="Поиск первой команды..." autocomplete="off" />
+              <div id="compare-dropdown-1" class="compare-dropdown hidden"></div>
+              <input type="hidden" id="compare-team-1" />
+            </div>
+            <span class="compare-vs" data-i18n="vs">vs</span>
+            <div class="compare-search-wrap">
+              <input type="text" id="compare-search-2" class="compare-search-input" data-i18n="compare_search2"
+                placeholder="Поиск второй команды..." autocomplete="off" />
+              <div id="compare-dropdown-2" class="compare-dropdown hidden"></div>
+              <input type="hidden" id="compare-team-2" />
+            </div>
+            <button id="compare-btn" class="primary" data-i18n="compare_btn">Сравнить</button>
+          </div>
+          <div id="compare-result"></div>
+        </div>
+      </section>
+
+      <!-- ===== TEAMS ===== -->
+      <section id="view-teams" class="view">
+        <div class="section-header">
+          <h2 data-i18n="teams_title">Команды</h2>
+          <input type="text" id="team-search" data-i18n="team_search" placeholder="Поиск команды..." class="small-input"
+            style="width: 250px;" />
+        </div>
+        <div id="teams-list" class="card-grid"></div>
+      </section>
+
+      <!-- ===== PLAYERS ===== -->
+      <section id="view-players" class="view">
+        <div class="section-header">
+          <h2 data-i18n="players_title">Игроки</h2>
+          <input type="text" id="player-search" data-i18n="player_search" placeholder="Поиск игрока..."
+            class="small-input" style="width: 250px;" />
+        </div>
+        <div id="players-list" class="card-grid"></div>
+      </section>
+
+      <!-- ===== NEWS ===== -->
+      <section id="view-news" class="view">
+        <div class="section-header">
+          <h2 data-i18n="news_title">Новости</h2>
+          <button id="btn-new-news" class="primary small hidden" data-i18n="btn_new_news">Новая новость</button>
+        </div>
+        <div id="news-list" class="card-grid"></div>
+
+        <div id="news-editor" class="card hidden">
+          <h3 data-i18n="news_create">Создать новость</h3>
+          <label>
+            <span data-i18n="news_label_title">Заголовок</span>
+            <input id="news-title" type="text" />
+          </label>
+          <label>
+            <span data-i18n="news_label_text">Текст</span>
+            <textarea id="news-content" rows="4"></textarea>
+          </label>
+          <label>
+            <span data-i18n="news_label_image">Изображение (JPG, PNG)</span>
+            <input id="news-image" type="file" accept="image/*" />
+          </label>
+          <div class="actions">
+            <button id="news-save" class="primary" data-i18n="btn_publish">Опубликовать</button>
+            <button id="news-cancel" class="secondary" data-i18n="btn_cancel">Отмена</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== LIVE ===== -->
+      <section id="view-live" class="view">
+        <h2 data-i18n="live_title">Текстовый прямой эфир матча</h2>
+        <div class="live-layout">
+          <div class="live-left-col">
+            <div class="card">
+              <label>
+                <span data-i18n="live_select">Выберите матч</span>
+                <select id="live-match-select"></select>
+              </label>
+              <button id="live-refresh" class="secondary small" data-i18n="live_refresh">Обновить</button>
+            </div>
+
+            <div class="card live-events">
+              <h3 data-i18n="live_events">События матча</h3>
+              <ul id="live-events-list" class="event-list"></ul>
+            </div>
+
+            <div class="card live-comments">
+              <h3 data-i18n="live_comments">Комментарии пользователей</h3>
+              <ul id="live-comments-list" class="comment-list"></ul>
+              <div id="live-comment-form" class="comment-form hidden">
+                <textarea id="live-comment-text" rows="2" data-i18n="live_comment_ph"
+                  placeholder="Ваш комментарий..."></textarea>
+                <button id="live-comment-send" class="primary small" data-i18n="btn_send">Отправить</button>
+              </div>
+              <div id="live-comment-login-hint" class="hint" data-i18n="live_comment_hint">
+                Войдите, чтобы оставлять комментарии.
+              </div>
+            </div>
+          </div>
+
+          <div class="live-right-col">
+            <div id="live-goal-tools" class="card live-tools hidden" style="margin-bottom: 20px;">
+              <h4 data-i18n="live_add_goal">Добавить гол</h4>
+              <label><span data-i18n="live_minute">Минута</span><input id="live-goal-minute" type="number" value="0"
+                  min="0" max="120" /></label>
+              <label><span data-i18n="live_goal_author">Автор гола</span><select
+                  id="live-goal-player-select"></select></label>
+              <button id="live-add-goal" class="accent full" data-i18n="live_add_goal_btn">Добавить гол в ленту
+                ⚽</button>
+            </div>
+
+            <div id="live-text-tools" class="card live-tools hidden">
+              <h4 data-i18n="live_tools">Инструменты трансляции</h4>
+              <p class="hint small" data-i18n="live_tools_hint">Добавляйте текстовые комментарии в ленту событий.</p>
+              <textarea id="live-text-content" rows="4" data-i18n="live_text_ph"
+                placeholder="Введите сообщение трансляции..."></textarea>
+              <button id="live-add-text" class="primary full" data-i18n="live_publish_event">Опубликовать в
+                события</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== NEWS DETAIL ===== -->
+      <section id="view-news-detail" class="view">
+        <div class="section-header">
+          <button onclick="switchView('news')" class="secondary small" data-i18n="news_back">← К списку
+            новостей</button>
+          <h2 id="news-detail-title">Заголовок новости</h2>
+        </div>
+        <div class="news-detail-content card hero-card">
+          <img id="news-detail-image" src="" alt="" class="news-detail-img hidden" />
+          <div class="news-detail-inner">
+            <div id="news-detail-admin-actions" class="news-detail-actions hidden">
+              <button class="edit-btn" style="width:auto; border-radius:999px; padding:6px 14px;"
+                id="news-detail-edit-btn">✎</button>
+              <button class="delete-btn-static" style="width:auto; border-radius:999px; padding:6px 14px;"
+                id="news-detail-delete-btn">×</button>
+            </div>
+            <div id="news-detail-body" class="news-body"></div>
+            <p id="news-detail-meta" class="hint small"></p>
+          </div>
+        </div>
+
+        <div class="card news-comments">
+          <h3 data-i18n="news_comments">Комментарии к новости</h3>
+          <ul id="news-comments-list" class="comment-list"></ul>
+          <div id="news-comment-form" class="comment-form hidden">
+            <textarea id="news-comment-text" rows="2" data-i18n="live_comment_ph"
+              placeholder="Ваш комментарий..."></textarea>
+            <button id="news-comment-send" class="primary small" data-i18n="btn_send">Отправить</button>
+          </div>
+          <div id="news-comment-login-hint" class="hint" data-i18n="live_comment_hint">
+            Войдите, чтобы оставлять комментарии.
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADMIN ===== -->
+      <section id="view-admin" class="view">
+        <h2 data-i18n="admin_title">Админ-панель</h2>
+        <div class="admin-stats-grid">
+          <div class="stat-card card">
+            <div class="stat-value" id="stat-users">0</div>
+            <div class="stat-label" data-i18n="admin_users">Пользователей</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-value" id="stat-matches">0</div>
+            <div class="stat-label" data-i18n="admin_matches">Матчей</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-value" id="stat-players">0</div>
+            <div class="stat-label" data-i18n="admin_players">Игроков</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-value" id="stat-news">0</div>
+            <div class="stat-label" data-i18n="admin_news_count">Новостей</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="admin_by_role">Пользователи по ролям</h3>
+          <div class="role-stats-grid">
+            <div class="role-stat-card">
+              <div class="role-stat-value" id="stat-role-admin">0</div>
+              <div class="role-stat-label" data-i18n="role_admin">Админ</div>
+            </div>
+            <div class="role-stat-card">
+              <div class="role-stat-value" id="stat-role-editor">0</div>
+              <div class="role-stat-label" data-i18n="role_editor">Редактор</div>
+            </div>
+            <div class="role-stat-card">
+              <div class="role-stat-value" id="stat-role-moderator">0</div>
+              <div class="role-stat-label" data-i18n="role_moderator">Модератор</div>
+            </div>
+            <div class="role-stat-card">
+              <div class="role-stat-value" id="stat-role-commentator">0</div>
+              <div class="role-stat-label" data-i18n="role_commentator">Комментатор</div>
+            </div>
+            <div class="role-stat-card">
+              <div class="role-stat-value" id="stat-role-user">0</div>
+              <div class="role-stat-label" data-i18n="role_user">Обычный</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <h3 data-i18n="admin_manage">Управление персоналом и пользователями</h3>
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_id">ID</th>
+                  <th data-i18n="th_name">Имя</th>
+                  <th data-i18n="th_email">Email</th>
+                  <th data-i18n="th_role">Роль</th>
+                  <th data-i18n="th_status">Статус</th>
+                  <th data-i18n="th_actions">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal hidden">
+      <div class="modal-content card">
+        <h2 data-i18n="auth_title">Вход / Регистрация</h2>
+        <div class="tabs">
+          <button id="tab-login" class="tab active" data-i18n="tab_login">Вход</button>
+          <button id="tab-register" class="tab" data-i18n="tab_register">Регистрация</button>
+        </div>
+
+        <div id="form-login" class="auth-form active">
+          <label>
+            <span data-i18n="label_email">Email</span>
+            <input id="login-email" type="email" />
+          </label>
+          <label>
+            <span data-i18n="label_password">Пароль</span>
+            <input id="login-password" type="password" />
+          </label>
+          <button id="login-submit" class="primary" data-i18n="btn_login">Войти</button>
+        </div>
+
+        <div id="form-register" class="auth-form">
+          <label>
+            <span data-i18n="label_email">Email</span>
+            <input id="register-email" type="email" />
+          </label>
+          <label>
+            <span data-i18n="label_name">Имя</span>
+            <input id="register-name" type="text" />
+          </label>
+          <label>
+            <span data-i18n="label_password">Пароль</span>
+            <input id="register-password" type="password" />
+          </label>
+          <button id="register-submit" class="primary" data-i18n="btn_register">Зарегистрироваться</button>
+
+          <p class="hint small" data-i18n="verify_hint">
+            После регистрации на ваш email придёт код подтверждения.
+            Введите его ниже, чтобы активировать аккаунт.
+          </p>
+          <label>
+            <span data-i18n="label_code">Код подтверждения</span>
+            <input id="register-code" type="text" placeholder="123456" />
+          </label>
+          <button id="register-verify" class="secondary small" data-i18n="btn_verify">Подтвердить код</button>
+        </div>
+
+        <button id="auth-close" class="secondary full" data-i18n="btn_close">Закрыть</button>
+      </div>
+    </div>
+
+    <!-- User Edit Modal -->
+    <div id="user-edit-modal" class="modal hidden">
+      <div class="modal-content card">
+        <h2 id="user-edit-title" data-i18n="edit_user_title">Редактировать пользователя</h2>
+        <input type="hidden" id="user-edit-id">
+        <label>
+          <span data-i18n="th_email">Email</span>
+          <input id="user-edit-email" type="email" />
+        </label>
+        <label>
+          <span data-i18n="th_name">Имя</span>
+          <input id="user-edit-name" type="text" />
+        </label>
+        <label id="user-edit-role-container">
+          <span data-i18n="label_role">Роль</span>
+          <select id="user-edit-role">
+            <option value="user">User</option>
+            <option value="moderator">Moderator</option>
+            <option value="editor">Editor</option>
+            <option value="commentator">Commentator</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+        <div class="actions">
+          <button id="user-edit-save" class="primary" data-i18n="btn_save">Сохранить</button>
+          <button id="user-edit-cancel" class="secondary" data-i18n="btn_cancel">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Roster Modal -->
+    <div id="roster-modal" class="modal hidden">
+      <div class="modal-content card">
+        <h2 id="roster-title" data-i18n="roster_title">Состав команды</h2>
+        <div id="roster-container" class="roster-list"></div>
+        <button id="roster-close" class="secondary full" data-i18n="btn_close">Закрыть</button>
+      </div>
+    </div>
+
+    <div id="confetti-container"></div>
+
+    <!-- Edit Event Modal -->
+    <div id="edit-event-modal" class="edit-event-modal hidden">
+      <div class="modal-content card">
+        <h3 data-i18n="edit_event_title">Редактировать событие</h3>
+        <label><span data-i18n="edit_event_content">Содержание</span><textarea id="edit-event-content"
+            rows="3"></textarea></label>
+        <label><span data-i18n="edit_event_minute">Минута</span><input id="edit-event-minute" type="number"
+            min="0" /></label>
+        <div class="actions">
+          <button id="edit-event-save" class="primary" data-i18n="btn_save">Сохранить</button>
+          <button id="edit-event-cancel" class="secondary" data-i18n="btn_cancel">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="i18n.js?v=2.0"></script>
+    <script src="app.js?v=2.0"></script>
+</body>
+
+</html>
